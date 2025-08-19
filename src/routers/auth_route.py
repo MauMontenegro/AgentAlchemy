@@ -27,14 +27,14 @@ class Token(BaseModel):
     token_type: str
     user: UserOut
 
-import os
 from dotenv import load_dotenv
+from src.config import settings
 load_dotenv()
 
-# Security configuration
-SECRET_KEY = os.getenv("SECRET_KEY")
-ALGORITHM = os.getenv("ALGORITHM")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES").split("#")[0].strip())
+# Security configuration - Use settings instead of os.getenv
+SECRET_KEY = settings.secret_key
+ALGORITHM = settings.algorithm
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

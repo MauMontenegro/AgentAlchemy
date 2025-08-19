@@ -48,8 +48,11 @@ def scrap_article(state:ScraperAgentState):
     return state
         
 def summarize_article(state:ScraperAgentState)->ScraperAgentState:    
+    # Import settings to get REASONING_MODEL
+    from src.config import settings
+    
     # Instantiate LLM model
-    model = os.getenv("REASONING_MODEL")
+    model = settings.reasoning_model
     llm = ChatBedrockConverse(model=model,temperature=0)   
     
     template = """   
@@ -104,9 +107,11 @@ def select_summary_type(state:ScraperAgentState):
         return "summarize"
 
 def comparative_articles(state:ScraperAgentState)->ScraperAgentState:
+    # Import settings to get REASONING_MODEL
+    from src.config import settings
 
     # Instantiate LLM model
-    model = os.getenv("REASONING_MODEL")
+    model = settings.reasoning_model
     llm = ChatBedrockConverse(model=model,temperature=0)   
 
     template = """

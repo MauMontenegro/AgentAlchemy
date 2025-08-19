@@ -13,9 +13,12 @@ from src.models.models import User
 # Configure logging
 logger = logging.getLogger(__name__)
 
-# Security configuration
-SECRET_KEY = os.getenv("SECRET_KEY")
-ALGORITHM = os.getenv("ALGORITHM")
+# Import settings from config
+from src.config import settings
+
+# Security configuration - Use settings instead of os.getenv
+SECRET_KEY = settings.secret_key
+ALGORITHM = settings.algorithm
 
 # Use the same path as defined in the auth router
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")

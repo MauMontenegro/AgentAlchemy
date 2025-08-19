@@ -9,9 +9,12 @@ load_dotenv()
 
 async def chat_bedrock(query: str):
     """Call bedrock model and answer user query"""
+    # Import settings to get REASONING_MODEL
+    from src.config import settings
+    
     # Initialize the chat with only the required parameters
     chat = ChatBedrockConverse(
-        model_id=os.getenv("REASONING_MODEL")
+        model_id=settings.reasoning_model
     )
 
     messages = [

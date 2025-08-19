@@ -46,7 +46,9 @@ def build_pydantic_schema(state:OcrAgentState)->OcrAgentState:
             input_variables=["text"],
             partial_variables={"format_instructions": parser.get_format_instructions()},
         )
-        model = os.getenv("REASONING_MODEL")
+        # Import settings to get REASONING_MODEL
+        from src.config import settings
+        model = settings.reasoning_model
         llm = ChatBedrockConverse(model=model, temperature=0)
         chain = prompt | llm | parser
         state["structured"] = chain.invoke({"text": state["extracted_text"]})

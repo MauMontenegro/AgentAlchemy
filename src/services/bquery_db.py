@@ -1,12 +1,12 @@
-import os
+from src.config import settings
 
 class BigQueryConfig:
     def __init__(self):
-        self.project_id = os.getenv("GCP_PROJECT_ID")
-        self.private_key_id = os.getenv("GCP_PRIVATE_KEY_ID")
-        self.private_key = os.getenv("GCP_PRIVATE_KEY", "").replace('\\n', '\n')
-        self.client_email = os.getenv("GCP_CLIENT_EMAIL")
-        self.client_id = os.getenv("GCP_CLIENT_ID")
+        self.project_id = settings.gcp_project_id
+        self.private_key_id = settings.gcp_private_key_id
+        self.private_key = (settings.gcp_private_key or "").replace('\\n', '\n')
+        self.client_email = settings.gcp_client_email
+        self.client_id = settings.gcp_client_id
     
     def get_credentials_dict(self):
         return {

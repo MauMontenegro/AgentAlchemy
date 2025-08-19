@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=30, env="ACCESS_TOKEN_EXPIRE_MINUTES")
     
     # AWS/LLM
-    reasoning_model: str = Field(..., env="REASONING_MODEL")
+    reasoning_model: str = Field(default="gpt-4o-mini", env="REASONING_MODEL")
     aws_region: str = Field(default="us-east-1", env="AWS_REGION")
     
     # API Keys

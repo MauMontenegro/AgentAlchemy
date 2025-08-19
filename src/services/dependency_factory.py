@@ -21,9 +21,12 @@ class DependencyFactory:
         # Crear cliente BigQuery
         bq_client = DependencyFactory._create_bigquery_client()
         
+        # Import settings to get REASONING_MODEL
+        from src.config import settings
+        
         # Crear cliente LLM
         llm_client = ChatBedrockConverse(
-            model_id=os.getenv("REASONING_MODEL")
+            model_id=settings.reasoning_model
         )
         
         # Crear servicios
