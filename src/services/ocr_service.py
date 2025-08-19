@@ -7,7 +7,7 @@ try:
 except ImportError:
     fitz = None
 
-def textract_service(image_bytes: bytes) -> dict:
+def textract_service(image_bytes: bytes) -> list:
     session = boto3.Session(profile_name="default")
     textract_agent = session.client("textract")
 
@@ -37,15 +37,23 @@ def _process_single_page(textract_client, image_bytes: bytes) -> list:
     extracted_text = []
     response = textract_client.detect_document_text(Document={"Bytes": image_bytes})
     for item in response["Blocks"]:
-        if item["BlockType"] == "LINE" or item["BlockType"] == "WORD":
+        if item["BlockType"] == "LINE":
             extracted_text.append(item["Text"])
     return extracted_text
 
 def _process_multipage_document(textract_client, pdf_bytes: bytes) -> list:
-    """Process multi-page PDF using PyMuPDF"""
+    """Process multi-page PDF"""
     if not fitz:
-        # Fallback to single page processing
-        return _process_single_page(textract_client, pdf_bytes)
+        # Fallback: try direct PDF processing with Textract
+        try:
+            response = textract_client.detect_document_text(Document={"Bytes": pdf_bytes})
+            extracted_text = []
+            for item in response["Blocks"]:
+                if item["BlockType"] == "LINE":
+                    extracted_text.append(item["Text"])
+            return extracted_text
+        except Exception as e:
+            raise HTTPException(status_code=400, detail="PDF no soportado. Instale PyMuPDF para PDFs complejos.")
     
     try:
         doc = fitz.open(stream=pdf_bytes, filetype="pdf")
@@ -53,14 +61,25 @@ def _process_multipage_document(textract_client, pdf_bytes: bytes) -> list:
         
         for page_num in range(len(doc)):
             page = doc.load_page(page_num)
-            pix = page.get_pixmap()
-            img_bytes = pix.tobytes("png")
             
-            page_text = _process_single_page(textract_client, img_bytes)
-            all_extracted_text.extend([f"[Page {page_num + 1}]"] + page_text)
+            # Convert to JPEG with higher quality
+            mat = fitz.Matrix(2.0, 2.0)
+            pix = page.get_pixmap(matrix=mat)
+            img_bytes = pix.tobytes("jpeg", jpg_quality=95)
+            
+            # Check size limit
+            if len(img_bytes) > 5 * 1024 * 1024:
+                img_bytes = pix.tobytes("jpeg", jpg_quality=80)
+            
+            try:
+                page_text = _process_single_page(textract_client, img_bytes)
+                all_extracted_text.extend(page_text)
+            except Exception as page_error:
+                print(f"Error en página {page_num + 1}: {page_error}")
+                continue
         
         doc.close()
         return all_extracted_text
         
     except Exception as e:
-        return _process_single_page(textract_client, pdf_bytes)
+        raise HTTPException(status_code=500, detail=f"Error procesando PDF: {str(e)}")
