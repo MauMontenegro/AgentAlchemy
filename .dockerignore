@@ -1,0 +1,9 @@
+.github
+.vscode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+docker-compose.yml
+Dockerfile
+.gitlab-ci.yml

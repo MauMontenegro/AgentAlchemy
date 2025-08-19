@@ -1,0 +1,105 @@
+include:
+  - project: "petroil/ci_templates"
+    file:
+      #- "docker/build.yml"
+      #- "GCP/cloud-run/deploy.yml"
+      - "k8s/build.yml"
+      - "notify/templates.yml"
+      - "tools/sonarqube.yml"
+
+############################
+# CI Stages
+stages:
+  - test
+  - deploy
+  - notify
+
+############################
+# Variables & CI config
+variables:
+  SERVICE_NAME: "ms/saip"
+
+
+############################
+# Begin stages
+test@pylint:
+  stage: test
+  image: python:3.12
+  before_script:
+    - pip install poetry
+    - poetry config virtualenvs.create false
+    - poetry install --no-root
+    - poetry run pip install pylint
+  script:
+    - poetry run pylint src --fail-under=10
+  tags:
+    - docker
+  only:
+    - development
+
+## Test: Security
+test@bandit:
+  stage: test
+  image: python:3.12
+  before_script:
+    - pip install bandit
+  script:
+    # Analiza solo issues de severidad ALTA y de confianza ALTA
+    - bandit -r src/ --severity-level high --confidence-level high --exit-zero | tee bandit-report.txt
+    # Si hay findings, fallar
+    - |
+      if grep -q "Issue:" bandit-report.txt; then
+        echo "Bandit encontró problemas de severidad alta."
+        exit 1
+      else
+        echo "Bandit no encontró problemas graves."
+      fi
+  tags:
+    - docker
+  only:
+    - development
+
+## Test: Sonarqube scanner
+test@sonarqube:
+  stage: test
+  extends: .sonarqube
+  only:
+    - development
+
+deploy@testing:
+  stage: deploy
+  extends: .k8s_build_non_prod
+  variables:
+    K8S_SERVICE: "$GKE_SERVICE_NAME"
+  environment:
+    name: testing
+  tags:
+    - docker
+  only:
+    - testing
+
+deploy@production:
+  stage: deploy
+  variables:
+    K8S_SERVICE: "$GKE_SERVICE_NAME"
+  extends: .k8s_build_prod
+  environment:
+    name: production
+  tags:
+    - docker
+  only:
+    - tags
+
+## Notify: Send telegram notifications
+notify@branches:
+  stage: notify
+  extends: .notify_branches
+  only:
+    - testing
+
+notify@tags:
+  stage: notify
+  extends: .notify_tags
+  only:
+    - tags
+
