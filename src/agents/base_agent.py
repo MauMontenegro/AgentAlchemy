@@ -6,8 +6,7 @@ from ..logger import get_logger
 logger = get_logger(__name__)
 
 class BaseAgent(ABC):
-    """Base class for all agents"""
-    
+    """Base class for all agents"""    
     def __init__(self, config: Optional[Dict[str, Any]] = None):
         self.config = config or {}
         self.graph = self._build_graph()
@@ -15,12 +14,10 @@ class BaseAgent(ABC):
     @abstractmethod
     def _build_graph(self) -> StateGraph:
         """Build the agent's state graph"""
-        pass
-    
+
     @abstractmethod
     async def process(self, state: Dict[str, Any]) -> Dict[str, Any]:
-        """Process the agent request"""
-        pass
+        """Process the agent request"""        
     
     def validate_state(self, state: Dict[str, Any], required_keys: list[str]) -> None:
         """Validate required keys in state"""
