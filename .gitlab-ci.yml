@@ -1,9 +1,9 @@
 include:
   - project: "petroil/ci_templates"
     file:
-      #- "docker/build.yml"
-      #- "GCP/cloud-run/deploy.yml"
-      - "k8s/build.yml"
+      - "docker/build.yml"
+      - "GCP/cloud-run/deploy.yml"
+      #- "k8s/build.yml"
       - "notify/templates.yml"
       - "tools/sonarqube.yml"
 
@@ -11,6 +11,7 @@ include:
 # CI Stages
 stages:
   - test
+  - build
   - deploy
   - notify
 
@@ -66,29 +67,26 @@ test@sonarqube:
   only:
     - development
 
-deploy@testing:
-  stage: deploy
-  extends: .k8s_build_non_prod
+build@branches:
+  stage: build
+  extends: .docker_build_image
   variables:
-    K8S_SERVICE: "$GKE_SERVICE_NAME"
-  environment:
-    name: testing
+    ENV_NAME: "${CI_COMMIT_REF_NAME}_environment"
+  before_script:
+    - cat ${!ENV_NAME} > $CI_PROJECT_DIR/.env
+  only:
+    - testing
+    - master
+
+## Deploy: GCP with Cloud Run
+deploy:
+  stage: deploy
+  extends: .gcp_cloud_run_deploy
   tags:
     - docker
   only:
     - testing
-
-deploy@production:
-  stage: deploy
-  variables:
-    K8S_SERVICE: "$GKE_SERVICE_NAME"
-  extends: .k8s_build_prod
-  environment:
-    name: production
-  tags:
-    - docker
-  only:
-    - tags
+    - master
 
 ## Notify: Send telegram notifications
 notify@branches:
@@ -96,10 +94,5 @@ notify@branches:
   extends: .notify_branches
   only:
     - testing
-
-notify@tags:
-  stage: notify
-  extends: .notify_tags
-  only:
-    - tags
+    - master
 
