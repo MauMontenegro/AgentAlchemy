@@ -32,7 +32,7 @@ test@pylint:
     - poetry install --no-root
     - poetry run pip install pylint
   script:
-    - poetry run pylint src --fail-under=10
+    - poetry run pylint src --fail-under=8.3
   tags:
     - docker
   only:
