@@ -1,9 +1,14 @@
-from pydantic_settings import BaseSettings
-from pydantic import Field
-from typing import Optional, List
 import os
+from typing import List, Optional
+
+from urllib.parse import quote_plus
+
+from pydantic import Field
+from pydantic_settings import BaseSettings
+
 
 class Settings(BaseSettings):
+    """Class Settings."""
     # Database
     db_user: str = Field(..., env="DB_USER")
     db_password: str = Field(..., env="DB_PASSWORD")
@@ -49,11 +54,12 @@ class Settings(BaseSettings):
     
     @property
     def database_url(self) -> str:
-        from urllib.parse import quote_plus
+        """Function database_url."""
         encoded_password = quote_plus(self.db_password)
         return f"postgresql+asyncpg://{self.db_user}:{encoded_password}@{self.db_host}:{self.db_port}/{self.db_name}"
     
     class Config:
+        """Class Config."""
         env_file = ".env"
         case_sensitive = False
         extra = "ignore"

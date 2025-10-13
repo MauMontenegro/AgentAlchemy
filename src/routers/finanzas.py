@@ -1,11 +1,13 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+
 from src.services.dependency_factory import DependencyFactory
 
 router = APIRouter()
 
 class QueryRequest(BaseModel):
+    """Class QueryRequest."""
     query: str
 
 @router.post("/query")

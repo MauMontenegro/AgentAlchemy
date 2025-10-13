@@ -1,8 +1,11 @@
-from typing import TypedDict,Annotated,List,Literal,Optional
-from pydantic import BaseModel,Field,HttpUrl
 from datetime import datetime
+from typing import Annotated, List, Literal, Optional, TypedDict
+
+from pydantic import BaseModel, Field, HttpUrl
+
 
 class AgentState(TypedDict):
+    """Class AgentState."""
     news_query: Annotated[str, "Input query to extract news search parameters from."]
     languages: Annotated[List[str],"News languages"]
     countries:Annotated[List[str],"News Countries"]
@@ -24,12 +27,14 @@ class AgentState(TypedDict):
   
 
 class ScraperAgentState(TypedDict):
+    """Class ScraperAgentState."""
     url: Annotated[List,"Url of the article, doc or news to scrap"]
     title: Annotated[str,"Title of the url article"]
     text: Annotated[List,"List of Body Texts of the articles"]
     summary: Annotated[str,"Summary of Article"]
 
 class AgentRequest(BaseModel):
+    """Class AgentRequest."""
     # Required Fields
     query : str = Field(description="User query to search for news")
     articles:int = Field(description="Number of articles to summarize",gt=0,le=10)
@@ -43,6 +48,7 @@ class AgentRequest(BaseModel):
     country: Optional[List[str]] = Field(None, description="Country code for news filtering (e.g. 'VE', 'US')")
 
 class ArticleSummary(BaseModel):
+    """Class ArticleSummary."""
     title: str
     url: HttpUrl
     bullets: List[str]
@@ -52,31 +58,38 @@ class ArticleSummary(BaseModel):
     bias_explanation: str
     
 class ArticleAnalysis(BaseModel):
+    """Class ArticleAnalysis."""
     topics: List[str] = Field(description="Main topics or entities in the news article.")
     bias: Literal["center", "left", "right", "humor"] = Field(description="Detected political bias.")
     bias_explanation: str = Field(description="Explanation for the detected political bias.")
 
 class ArticleBulletSummary(BaseModel):
+    """Class ArticleBulletSummary."""
     title:str = Field(description="Title of the New")
     url:HttpUrl = Field(description="Url of the New")
     bullet_summary: str = Field(description= "* tl;dr bulleted summary, use bullet points for each sentences in a new line")
 
 class AgentResponse(BaseModel):
+    """Class AgentResponse."""
     header: str
     summaries: List[ArticleSummary]
     report:str
 
 class ScrapAgentRequest(BaseModel):
+    """Class ScrapAgentRequest."""
     urls:List[HttpUrl]
 
 class ScrapAgentResponse(BaseModel):
+    """Class ScrapAgentResponse."""
     summary:str = Field(description="Summary of the article")
 
 # OCR SCHEMAS
 class OCRResponse(BaseModel):
+    """Class OCRResponse."""
     structured : dict = Field(description="Structured text extracted from the file")
 
 class OcrAgentState(TypedDict):
+    """Class OcrAgentState."""
     file: Optional[bytes]
     extracted_text: Optional[str]
     schema: dict

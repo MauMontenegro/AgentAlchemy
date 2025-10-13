@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, Optional, List, Any, Dict
+from typing import Any, Dict, Generic, List, Optional, TypeVar
+
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, delete
 from sqlalchemy.orm import DeclarativeBase
 
 T = TypeVar('T', bound=DeclarativeBase)
@@ -10,6 +11,7 @@ class BaseService(Generic[T], ABC):
     """Base service class for database operations"""
     
     def __init__(self, session: AsyncSession, model: type[T]):
+        """Function __init__."""
         self.session = session
         self.model = model
     

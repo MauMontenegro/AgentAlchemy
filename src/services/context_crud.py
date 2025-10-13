@@ -1,11 +1,14 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.exc import NoResultFound
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.models.models import Context
 from src.schemas.db_schemas import ContextCreate, ContextUpdate
-from sqlalchemy.exc import NoResultFound
+
 
 # Create a new context for a given user
 async def create_context(db: AsyncSession, user_id: int, context_data: ContextCreate):
+    """Function create_context."""
     try:
         db_context = Context(
             name=context_data.name,
@@ -22,6 +25,7 @@ async def create_context(db: AsyncSession, user_id: int, context_data: ContextCr
 
 # Get all contexts (optionally filtered by user)
 async def get_contexts(db: AsyncSession, user_id: int = None):
+    """Function get_contexts."""
     stmt = select(Context)
     if user_id:
         stmt = stmt.where(Context.user_id == user_id)
@@ -30,6 +34,7 @@ async def get_contexts(db: AsyncSession, user_id: int = None):
 
 # Get a specific context by ID (and optional user validation)
 async def get_context_by_id(db: AsyncSession, context_id: int, user_id: int = None):
+    """Function get_context_by_id."""
     stmt = select(Context).where(Context.id == context_id)
     if user_id:
         stmt = stmt.where(Context.user_id == user_id)
@@ -38,6 +43,7 @@ async def get_context_by_id(db: AsyncSession, context_id: int, user_id: int = No
 
 # Update a context
 async def update_context(db: AsyncSession, context_id: int, context_data: ContextUpdate):
+    """Function update_context."""
     result = await db.execute(select(Context).where(Context.id == context_id))
     context = result.scalar_one_or_none()
 
@@ -55,6 +61,7 @@ async def update_context(db: AsyncSession, context_id: int, context_data: Contex
 
 # Delete a context
 async def delete_context(db: AsyncSession, context_id: int):
+    """Function delete_context."""
     result = await db.execute(select(Context).where(Context.id == context_id))
     context = result.scalar_one_or_none()
     if context:

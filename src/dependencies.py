@@ -1,14 +1,15 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from jose import JWTError, jwt
 import logging
 import os
 from datetime import datetime
 
-from src.services.db_connection import AsyncSessionLocal
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.models.models import User
+from src.services.db_connection import AsyncSessionLocal
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -25,10 +26,12 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
 # Dependency to get DB session
 async def get_db():
+    """Function get_db."""
     async with AsyncSessionLocal() as session:
         yield session
 
 async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
+    """Function get_current_user."""
     try:
         # Validate SECRET_KEY is available
         if not SECRET_KEY:
@@ -70,6 +73,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
 
 # Admin role requirement
 async def require_admin(current_user: User = Depends(get_current_user)):
+    """Function require_admin."""
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="No tienes permisos de administrador")
     return current_user

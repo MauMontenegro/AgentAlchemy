@@ -1,7 +1,10 @@
 from src.config import settings
 
+
 class BigQueryConfig:
+    """Class BigQueryConfig."""
     def __init__(self):
+        """Function __init__."""
         self.project_id = settings.gcp_project_id
         self.private_key_id = settings.gcp_private_key_id
         self.private_key = (settings.gcp_private_key or "").replace('\\n', '\n')
@@ -9,6 +12,7 @@ class BigQueryConfig:
         self.client_id = settings.gcp_client_id
     
     def get_credentials_dict(self):
+        """Function get_credentials_dict."""
         return {
             "type": "service_account",
             "project_id": self.project_id,

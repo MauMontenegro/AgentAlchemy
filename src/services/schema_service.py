@@ -1,18 +1,21 @@
-from abc import ABC, abstractmethod
-from typing import List, Dict, Set
 import json
 import os
 import re
+from abc import ABC, abstractmethod
+from typing import Dict, List, Set
+
 
 class SchemaService(ABC):
     """Abstracción para manejo de esquemas - DIP"""
     
     @abstractmethod
     async def get_relevant_schemas(self, query: str, intent_service=None) -> Dict[str, List[Dict]]:
+        """Function get_relevant_schemas."""
         pass
     
     @abstractmethod
     def get_table_relationships(self) -> Dict:
+        """Function get_table_relationships."""
         pass
 
 
@@ -20,6 +23,7 @@ class MultiTableSchemaService(SchemaService):
     """Servicio para manejar múltiples tablas y sus relaciones"""
     
     def __init__(self, utils_dir: str):
+        """Function __init__."""
         self.utils_dir = utils_dir
         self.table_schemas = self._load_all_schemas()
         self.relationships = self._load_relationships()
@@ -111,13 +115,16 @@ class JSONSchemaService(SchemaService):
     """Implementación legacy para compatibilidad"""
     
     def __init__(self, schema_path: str):
+        """Function __init__."""
         self.schema_path = schema_path
     
     async def get_relevant_schemas(self, query: str, intent_service=None) -> Dict[str, List[Dict]]:
+        """Function get_relevant_schemas."""
         with open(self.schema_path, 'r', encoding='utf-8') as f:
             return {'Vis_Ventas': json.load(f)}
     
     def get_table_relationships(self) -> Dict:
+        """Function get_table_relationships."""
         return {}
 
 
@@ -126,6 +133,7 @@ class SchemaFactory:
     
     @staticmethod
     def create_schema_service(schema_type: str = "multi_table") -> SchemaService:
+        """Function create_schema_service."""
         current_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         utils_dir = os.path.join(current_dir, 'utils')
         

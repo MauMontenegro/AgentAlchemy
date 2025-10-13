@@ -1,13 +1,14 @@
 from dependency_injector import containers, providers
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from langchain_aws import ChatBedrockConverse
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from .config import settings
+from .services.finance_orchestrator import FinanceQueryOrchestrator
+from .services.intent_service import IntentAnalysisService
 from .services.query_service import BigQueryService
 from .services.schema_service import SchemaFactory
 from .services.streaming_service import StreamingService
-from .services.intent_service import IntentAnalysisService
-from .services.finance_orchestrator import FinanceQueryOrchestrator
+
 
 class Container(containers.DeclarativeContainer):
     """Dependency injection container"""

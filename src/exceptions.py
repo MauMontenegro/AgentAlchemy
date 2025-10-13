@@ -1,16 +1,10 @@
+from typing import Any, Dict, Optional
+
 from fastapi import HTTPException, status
-from typing import Optional, Dict, Any
+
 
 class AgentAlchemyException(Exception):
-    """Base exception for AgentAlchemy"""
-    def __init__(self, message: str, details: Optional[Dict[str, Any]] = None):
-        self.message = message
-        self.details = details or {}
-        super().__init__(self.message)
-
-class AuthenticationError(AgentAlchemyException):
-    """Authentication related errors"""
-    pass
+    """Exception class."""
 
 class AuthorizationError(AgentAlchemyException):
     """Authorization related errors"""

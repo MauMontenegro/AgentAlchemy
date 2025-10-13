@@ -1,13 +1,14 @@
 import json
 import os
-from typing import Dict, Any
 from pathlib import Path
+from typing import Any, Dict
 
 
 class ConfigLoader:
     """Servicio para cargar configuraciones desde archivos JSON"""
     
     def __init__(self, config_dir: str = None):
+        """Function __init__."""
         if config_dir is None:
             # Usar directorio config relativo al archivo actual
             current_dir = Path(__file__).parent.parent

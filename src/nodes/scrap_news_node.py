@@ -1,14 +1,17 @@
 import os
+
 import requests
-from dotenv import load_dotenv
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 from langchain_aws import ChatBedrockConverse
 from langchain_core.prompts import PromptTemplate
+
 from src.schemas.schemas import ScraperAgentState
 
 load_dotenv()
 
 def scrap_article(state:ScraperAgentState):
+    """Function scrap_article."""
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/85.0.4183.121 Safari/537.36'
     }
@@ -48,9 +51,10 @@ def scrap_article(state:ScraperAgentState):
     return state
         
 def summarize_article(state:ScraperAgentState)->ScraperAgentState:    
+    """Function summarize_article."""
     # Import settings to get REASONING_MODEL
     from src.config import settings
-    
+
     # Instantiate LLM model
     model = settings.reasoning_model
     llm = ChatBedrockConverse(model=model,temperature=0)   
@@ -101,12 +105,14 @@ def summarize_article(state:ScraperAgentState)->ScraperAgentState:
     return state
 
 def select_summary_type(state:ScraperAgentState):
+    """Function select_summary_type."""
     if len(state["text"])>1 and len(state["text"])<=2:
         return "comparative"
     else:
         return "summarize"
 
 def comparative_articles(state:ScraperAgentState)->ScraperAgentState:
+    """Function comparative_articles."""
     # Import settings to get REASONING_MODEL
     from src.config import settings
 

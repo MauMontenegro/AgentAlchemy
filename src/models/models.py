@@ -1,12 +1,13 @@
-from sqlalchemy import Column,String,Integer,ForeignKey,Table,DateTime,Text,text
+from sqlalchemy import (Column, DateTime, ForeignKey, Integer, String, Table,
+                        Text, text)
+from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-
-from sqlalchemy.ext.declarative import declarative_base
 
 Base = declarative_base()
 
 class User(Base):
+    """Class User."""
     __tablename__ = "users"
 
     id = Column(Integer,primary_key=True,index=True)
@@ -19,6 +20,7 @@ class User(Base):
     contexts = relationship("Context", back_populates="user",cascade="all, delete-orphan")
 
 class Context(Base):
+    """Class Context."""
     __tablename__ = "contexts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -30,6 +32,7 @@ class Context(Base):
     documents = relationship("Document", back_populates="context",cascade="all, delete-orphan")
 
 class Document(Base):
+    """Class Document."""
     __tablename__ = "documents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -43,6 +46,7 @@ class Document(Base):
     context = relationship("Context", back_populates="documents")
 
 class Esquema(Base):
+    """Class Esquema."""
     __tablename__ = "esquema"
     id = Column(Integer,primary_key=True,index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)

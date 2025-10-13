@@ -1,12 +1,14 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 from passlib.context import CryptContext
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.models.models import User
 from src.schemas.db_schemas import UserCreate
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 async def create_user(db: AsyncSession, user: UserCreate):
+    """Function create_user."""
     try:
         # Hash the password before storing
         hashed_password = pwd_context.hash(user.password)
@@ -28,10 +30,12 @@ async def create_user(db: AsyncSession, user: UserCreate):
     
 
 async def get_users(db: AsyncSession):
+    """Function get_users."""
     result = await db.execute(select(User))
     return result.scalars().all()
 
 async def delete_user(db: AsyncSession, user_id: int):
+    """Function delete_user."""
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if user:
@@ -42,8 +46,9 @@ async def delete_user(db: AsyncSession, user_id: int):
 
 # src/services/user_crud.py
 async def update_user(db: AsyncSession, user_id: int, user_data: dict):
+    """Function update_user."""
     from sqlalchemy import select
-    
+
     # Buscar el usuario
     result = await db.execute(
         select(User).where(User.id == user_id)

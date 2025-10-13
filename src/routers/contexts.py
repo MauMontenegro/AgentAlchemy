@@ -1,20 +1,20 @@
+from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List
-from src.services.db_connection import AsyncSessionLocal
-from src.services.context_crud import (
-    create_context,
-    get_contexts,
-    get_context_by_id,
-    update_context,
-    delete_context
-)
-from src.schemas.db_schemas import ContextCreate, ContextUpdate, ContextOut
+
 from src.dependencies import get_current_user
 from src.models.models import User
+from src.schemas.db_schemas import ContextCreate, ContextOut, ContextUpdate
+from src.services.context_crud import (create_context, delete_context,
+                                       get_context_by_id, get_contexts,
+                                       update_context)
+from src.services.db_connection import AsyncSessionLocal
+
 
 # Dependency para obtener sesión DB
 async def get_db():
+    """Function get_db."""
     async with AsyncSessionLocal() as session:
         yield session
 

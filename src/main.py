@@ -1,25 +1,27 @@
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
-from src.routers.news_agent import router as news_agent_router
-from src.routers.scrap_agent import router as scrap_agent_router
-from src.routers.users import router as user_router
-from src.routers.ocr_agent import router as ocr_agent_router
-from src.routers.signup import router as signup_router
-from src.routers.rag_agent import router as rag_agent_router
-from src.routers.contexts import router as context_router
-from src.routers.finanzas import router as finanzas_router
-from src.routers.esquemas import router as esquemas_router
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from src.models.models import Base
 from src.routers.auth_route import router as auth_router
+from src.routers.contexts import router as context_router
+from src.routers.esquemas import router as esquemas_router
+from src.routers.finanzas import router as finanzas_router
+from src.routers.news_agent import router as news_agent_router
+from src.routers.ocr_agent import router as ocr_agent_router
+from src.routers.rag_agent import router as rag_agent_router
+from src.routers.scrap_agent import router as scrap_agent_router
+from src.routers.signup import router as signup_router
+from src.routers.users import router as user_router
 from src.services.db_connection import engine
-from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
 
 load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
+    """Function lifespan."""
     _ = app
     try:
         async with engine.begin() as conn:
@@ -69,4 +71,5 @@ def init_page():
 
 @app.get("/health")
 def health_check():
+    """Function health_check."""
     return {"message":"Agente Operativo"}

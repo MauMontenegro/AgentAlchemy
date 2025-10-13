@@ -1,18 +1,21 @@
+import asyncio
+import json
+import os
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
 from langchain_aws import ChatBedrockConverse
-import asyncio
-import os
-import json
+from pydantic import BaseModel
 
 router = APIRouter()
 
 class QueryRequest(BaseModel):
+    """Class QueryRequest."""
     query: str
 
 @router.post("/chat")
 async def chat_endpoint(request: QueryRequest):
+    """Function chat_endpoint."""
     try:
         query = request.query
         print(f"Received query: {query}")
@@ -32,6 +35,7 @@ async def chat_endpoint(request: QueryRequest):
         """
         
         async def generate():
+            """Function generate."""
             try:
                 # Get the complete response
                 response = await chat.ainvoke(template.format(query=query))

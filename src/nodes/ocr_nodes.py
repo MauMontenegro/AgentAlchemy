@@ -1,11 +1,11 @@
-import os
 from dotenv import load_dotenv
 from langchain_aws import ChatBedrockConverse
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import PromptTemplate
-from src.services.ocr_service import textract_service
-from src.schemas.schemas import OcrAgentState
+
 from src.logger import logger
+from src.schemas.schemas import OcrAgentState
+from src.services.ocr_service import textract_service
 
 
 def ocr_step(state:OcrAgentState)->OcrAgentState:

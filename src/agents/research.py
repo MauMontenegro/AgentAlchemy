@@ -1,23 +1,24 @@
-from langgraph.graph import START,END,StateGraph
+from langgraph.graph import END, START, StateGraph
+
+from src.nodes.research_nodes import (articles_text_decision,
+                                      extract_topics_bias, format_results,
+                                      generate_rss_feed_url,
+                                      retrieve_articles_metadata,
+                                      retrieve_articles_text, select_top_urls,
+                                      state_of_art,
+                                      summarize_articles_parallel)
 from src.schemas.schemas import AgentState
-from src.nodes.research_nodes import (
-    generate_rss_feed_url,    
-    retrieve_articles_metadata,
-    retrieve_articles_text,
-    select_top_urls,
-    summarize_articles_parallel,
-    format_results,
-    articles_text_decision,   
-    extract_topics_bias,
-    state_of_art
-)
+
 
 class ResearchAgent():
+    """Class ResearchAgent."""
     def __init__(self):
+        """Function __init__."""
         self.state = AgentState   
         self.graph = self._build_graph()      
     
     def _build_graph(self):
+        """Function _build_graph."""
         # Init Agent Graph
         workflow= StateGraph(self.state)        
 

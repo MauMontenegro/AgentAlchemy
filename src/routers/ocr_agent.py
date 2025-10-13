@@ -1,18 +1,18 @@
-from asyncio import as_completed 
 import json
+from asyncio import as_completed
 from datetime import date
 from functools import lru_cache
-from typing import List, Dict, Type, Any
+from typing import Any, Dict, List, Type
 
-from fastapi import APIRouter, Depends, File, UploadFile, Form, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import Field, create_model, BaseModel
+from pydantic import BaseModel, Field, create_model
 
 from src.agents.ocr import OcrAgent
-from src.schemas.schemas import OcrAgentState
 from src.logger import logger
-from src.routers.auth_route import get_current_user
 from src.models.models import User
+from src.routers.auth_route import get_current_user
+from src.schemas.schemas import OcrAgentState
 
 # Constants
 SUPPORTED_FIELD_TYPES: Dict[str, Type] = {
@@ -230,6 +230,7 @@ async def extract_text(
 
     # Stream results as they complete
     async def stream_results():
+        """Function stream_results."""
         try:
             # First yield any file reading errors
             for error in error_responses:

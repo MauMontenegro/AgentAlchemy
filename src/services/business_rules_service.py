@@ -1,5 +1,6 @@
-from typing import Dict, List, Optional
 import re
+from typing import Dict, List, Optional
+
 from .config_loader import ConfigLoader
 
 
@@ -7,6 +8,7 @@ class BusinessRulesService:
     """Servicio para aplicar reglas específicas del negocio a las consultas"""
     
     def __init__(self, config_loader: ConfigLoader = None):
+        """Function __init__."""
         self.config_loader = config_loader or ConfigLoader()
         self.rules = self._load_business_rules()
     

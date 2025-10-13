@@ -1,34 +1,40 @@
 import logging
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from jose import JWTError, jwt
-from passlib.context import CryptContext
 from datetime import datetime, timedelta
 from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 # Configure logging
 logger = logging.getLogger(__name__)
 
-from src.services.db_connection import AsyncSessionLocal
+from pydantic import BaseModel
+
 from src.models.models import User
 from src.schemas.db_schemas import UserOut
-from pydantic import BaseModel
+from src.services.db_connection import AsyncSessionLocal
+
 
 # Schemas for authentication
 class LoginRequest(BaseModel):
+    """Class LoginRequest."""
     username: str
     password: str
 
 class Token(BaseModel):
+    """Class Token."""
     access_token: str
     token_type: str
     user: UserOut
 
 from dotenv import load_dotenv
+
 from src.config import settings
+
 load_dotenv()
 
 # Security configuration - Use settings instead of os.getenv
@@ -42,16 +48,20 @@ router = APIRouter()
 
 # Dependency to get DB session
 async def get_db():
+    """Function get_db."""
     async with AsyncSessionLocal() as session:
         yield session
 
 def verify_password(plain_password, hashed_password):
+    """Function verify_password."""
     return pwd_context.verify(plain_password, hashed_password)
 
 def get_password_hash(password):
+    """Function get_password_hash."""
     return pwd_context.hash(password)
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
+    """Function create_access_token."""
     try:
         # Validate SECRET_KEY
         if not SECRET_KEY:
@@ -75,6 +85,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
 async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
+    """Function get_current_user."""
     try:
         # Validate SECRET_KEY is available
         if not SECRET_KEY:
@@ -116,12 +127,14 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
 
 # También en auth_route.py o en un archivo separado:
 async def require_admin(current_user: User = Depends(get_current_user)):
+    """Function require_admin."""
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="No tienes permisos de administrador")
     return current_user
 
 @router.post("/auth/token", response_model=Token)
 async def login(login_data: OAuth2PasswordRequestForm=Depends(), db: AsyncSession = Depends(get_db)):
+    """Function login."""
     try:
         # Validate input
         if not login_data.username or not login_data.password:

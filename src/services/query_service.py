@@ -1,9 +1,10 @@
-from abc import ABC, abstractmethod
-from typing import Dict, List, Any, AsyncGenerator
 import json
 import os
-from langchain_aws import ChatBedrockConverse
+from abc import ABC, abstractmethod
+from typing import Any, AsyncGenerator, Dict, List
+
 from google.cloud import bigquery
+from langchain_aws import ChatBedrockConverse
 
 
 class QueryService(ABC):
@@ -11,14 +12,17 @@ class QueryService(ABC):
     
     @abstractmethod
     async def generate_sql(self, query: str, schemas: Dict[str, List[Dict]], relationships: Dict = None, business_context: str = None) -> str:
+        """Function generate_sql."""
         pass
     
     @abstractmethod
     async def execute_query(self, sql: str) -> List[Dict[str, Any]]:
+        """Function execute_query."""
         pass
     
     @abstractmethod
     async def generate_response(self, query: str, sql: str, results: List[Dict], additional_context: str = None) -> str:
+        """Function generate_response."""
         pass
 
 
@@ -26,10 +30,12 @@ class BigQueryService(QueryService):
     """Implementación concreta para BigQuery - SRP"""
     
     def __init__(self, bq_client: bigquery.Client, llm_client: ChatBedrockConverse):
+        """Function __init__."""
         self.bq_client = bq_client
         self.llm_client = llm_client
     
     async def generate_sql(self, query: str, schemas: Dict[str, List[Dict]], relationships: Dict = None, business_context: str = None) -> str:
+        """Function generate_sql."""
         from datetime import datetime
         print(f"[SQL GENERATION] Starting SQL generation for query: {query}")
         print(f"[SQL GENERATION] Using tables: {list(schemas.keys())}")
@@ -61,6 +67,7 @@ class BigQueryService(QueryService):
         return sql
     
     async def execute_query(self, sql: str) -> List[Dict[str, Any]]:
+        """Function execute_query."""
         print(f"[QUERY EXECUTION] Executing SQL: {sql[:100]}...")
         try:
             query_job = self.bq_client.query(sql)
@@ -74,6 +81,7 @@ class BigQueryService(QueryService):
             raise
     
     async def generate_response(self, query: str, sql: str, results: List[Dict]) -> str:
+        """Function generate_response."""
         print(f"[RESPONSE GENERATION] Starting response generation")
         print(f"[RESPONSE GENERATION] Query: {query}")
         print(f"[RESPONSE GENERATION] Results count: {len(results)}")
@@ -107,6 +115,7 @@ class BigQueryService(QueryService):
             return self._create_fallback_response(query, results)
     
     def _get_multi_table_sql_template(self) -> str:
+        """Function _get_multi_table_sql_template."""
         return """
         Eres un experto en SQL y BigQuery. Tu tarea es convertir preguntas en lenguaje natural a consultas SQL válidas para BigQuery.
 
@@ -145,6 +154,7 @@ class BigQueryService(QueryService):
         """
     
     def _get_response_template(self) -> str:
+        """Function _get_response_template."""
         return """
         Basándote en los siguientes resultados de la consulta SQL, proporciona una respuesta clara y útil al usuario.
 
@@ -188,6 +198,7 @@ class BigQueryService(QueryService):
         return "\n".join(formatted)
     
     def _clean_sql(self, sql: str) -> str:
+        """Function _clean_sql."""
         if sql.startswith('```sql'):
             sql = sql.replace('```sql', '').replace('```', '').strip()
         elif sql.startswith('```'):

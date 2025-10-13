@@ -1,7 +1,9 @@
 import time
-import psutil
-from typing import Dict, Any
 from functools import wraps
+from typing import Any, Dict
+
+import psutil
+
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -23,8 +25,10 @@ class PerformanceMonitor:
     def monitor_execution_time(func_name: str = None):
         """Decorator to monitor function execution time"""
         def decorator(func):
+            """Function decorator."""
             @wraps(func)
             async def async_wrapper(*args, **kwargs):
+                """Function async_wrapper."""
                 start_time = time.time()
                 try:
                     result = await func(*args, **kwargs)
@@ -33,11 +37,14 @@ class PerformanceMonitor:
                     return result
                 except Exception as e:
                     execution_time = time.time() - start_time
-                    logger.error(f"{func_name or func.__name__} failed after {execution_time:.3f}s: {str(e)}")
+                    logger.error(
+                        f'{func_name or func.__name__} failed after {execution_time:.3f}s: {str(e)}'
+                    )
                     raise
             
             @wraps(func)
             def sync_wrapper(*args, **kwargs):
+                """Function sync_wrapper."""
                 start_time = time.time()
                 try:
                     result = func(*args, **kwargs)
@@ -46,7 +53,9 @@ class PerformanceMonitor:
                     return result
                 except Exception as e:
                     execution_time = time.time() - start_time
-                    logger.error(f"{func_name or func.__name__} failed after {execution_time:.3f}s: {str(e)}")
+                    logger.error(
+                        f'{func_name or func.__name__} failed after {execution_time:.3f}s: {str(e)}'
+                    )
                     raise
             
             return async_wrapper if asyncio.iscoroutinefunction(func) else sync_wrapper

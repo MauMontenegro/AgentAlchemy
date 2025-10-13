@@ -1,10 +1,12 @@
 import logging
-from typing import Dict, Any, List, Optional
-from fastapi import APIRouter, HTTPException, Depends, status
-from src.schemas.schemas import AgentRequest, AgentResponse
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
 from src.agents.research import ResearchAgent
-from src.routers.auth_route import get_current_user, oauth2_scheme
 from src.models.models import User
+from src.routers.auth_route import get_current_user, oauth2_scheme
+from src.schemas.schemas import AgentRequest, AgentResponse
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -81,7 +83,9 @@ async def agent_call(request: AgentRequest, current_user: User = Depends(get_cur
             logger.error("Authentication failed: No user provided")
             raise HTTPException(status_code=401, detail="Authentication required")
             
-        logger.info(f"Processing news request for query: {request.query} by user: {current_user.username}")
+        logger.info(
+            f'Processing news request for query: {request.query} by user: {current_user.username}'
+        )
         agent = ResearchAgent()
         
         state = create_initial_state(

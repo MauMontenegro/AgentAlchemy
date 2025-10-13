@@ -1,8 +1,9 @@
-from fastapi import APIRouter,Depends
-from src.schemas.schemas import ScrapAgentRequest, ScrapAgentResponse
+from fastapi import APIRouter, Depends
+
 from src.agents.scrap import ScrapAgent
-from src.routers.auth_route import get_current_user
 from src.models.models import User
+from src.routers.auth_route import get_current_user
+from src.schemas.schemas import ScrapAgentRequest, ScrapAgentResponse
 
 router= APIRouter()
 
@@ -21,6 +22,8 @@ def create_initial_state(urls:list):
 
 @router.post("/scrap",response_model=ScrapAgentResponse)
 async def agent_scrap_call(request:ScrapAgentRequest,current_user:User=Depends(get_current_user)):
+    
+    """Function agent_scrap_call."""
     
     state=create_initial_state(urls=request.urls)
     agent = ScrapAgent()

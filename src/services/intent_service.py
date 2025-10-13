@@ -1,5 +1,6 @@
-from typing import Dict, List, Set
 import json
+from typing import Dict, List, Set
+
 from langchain_aws import ChatBedrockConverse
 
 
@@ -7,6 +8,7 @@ class IntentAnalysisService:
     """Servicio para análisis de intención y selección de tablas usando LLM"""
     
     def __init__(self, llm_client: ChatBedrockConverse):
+        """Function __init__."""
         self.llm_client = llm_client
     
     async def analyze_query_intent(self, query: str, available_tables: Dict[str, Dict], table_schemas: Dict[str, List[Dict]] = None) -> Dict:
@@ -45,6 +47,7 @@ class IntentAnalysisService:
             return fallback
     
     def _get_intent_analysis_template(self) -> str:
+        """Function _get_intent_analysis_template."""
         return """
         Analiza la siguiente consulta y determina qué tablas y campos son necesarios para responderla.
 

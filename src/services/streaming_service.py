@@ -1,12 +1,13 @@
-from typing import AsyncGenerator, Dict, Any, List
-import json
 import asyncio
+import json
+from typing import Any, AsyncGenerator, Dict, List
 
 
 class StreamingService:
     """Servicio para manejo de streaming responses - SRP"""
     
     def __init__(self, chunk_size: int = 20):
+        """Function __init__."""
         self.chunk_size = chunk_size
     
     async def stream_query_process(
@@ -44,9 +45,11 @@ class StreamingService:
         yield "data: [DONE]\n\n"
     
     def _format_error(self, error: str) -> str:
+        """Function _format_error."""
         return f"data: {json.dumps({'error': error})}\n\n"
     
     async def _stream_content(self, content: str) -> AsyncGenerator[str, None]:
+        """Function _stream_content."""
         for i in range(0, len(content), self.chunk_size):
             chunk = content[i:i + self.chunk_size]
             yield f"data: {json.dumps({'content': chunk})}\n\n"

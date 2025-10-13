@@ -1,9 +1,9 @@
 import json
-from fastapi.responses import StreamingResponse
-from langchain_aws import ChatBedrockConverse
-import os
+
 import dotenv
 from dotenv import load_dotenv
+from fastapi.responses import StreamingResponse
+from langchain_aws import ChatBedrockConverse
 
 load_dotenv()
 
@@ -11,7 +11,7 @@ async def chat_bedrock(query: str):
     """Call bedrock model and answer user query"""
     # Import settings to get REASONING_MODEL
     from src.config import settings
-    
+
     # Initialize the chat with only the required parameters
     chat = ChatBedrockConverse(
         model_id=settings.reasoning_model
@@ -27,6 +27,7 @@ async def chat_bedrock(query: str):
         
         # Send the response in SSE format
         def generate():
+            """Function generate."""
             # Send response in chunks
             chunk_size = 10  # Adjust chunk size as needed
             for i in range(0, len(response.content), chunk_size):

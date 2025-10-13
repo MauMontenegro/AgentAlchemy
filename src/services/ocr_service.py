@@ -1,13 +1,16 @@
-import traceback
-import boto3
 import io
+import traceback
+
+import boto3
 from fastapi import HTTPException
+
 try:
     import fitz  # PyMuPDF
 except ImportError:
     fitz = None
 
 def textract_service(image_bytes: bytes) -> list:
+    """Function textract_service."""
     session = boto3.Session(profile_name="default")
     textract_agent = session.client("textract")
 

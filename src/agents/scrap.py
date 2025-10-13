@@ -1,15 +1,19 @@
-from langgraph.graph import START,END,StateGraph
+from langgraph.graph import END, START, StateGraph
+
+from src.nodes.scrap_news_node import (comparative_articles, scrap_article,
+                                       select_summary_type, summarize_article)
 from src.schemas.schemas import ScraperAgentState
-from src.nodes.scrap_news_node import (
-    scrap_article,summarize_article,comparative_articles,select_summary_type
-)
+
 
 class ScrapAgent():
+    """Class ScrapAgent."""
     def __init__(self):
+        """Function __init__."""
         self.state = ScraperAgentState   
         self.graph = self._build_graph()      
     
     def _build_graph(self):
+        """Function _build_graph."""
         # Init Agent Graph
         workflow= StateGraph(self.state)        
 

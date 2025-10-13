@@ -1,7 +1,9 @@
 import logging
 import sys
 from typing import Optional
+
 from .config import settings
+
 
 def setup_logging(level: Optional[str] = None) -> None:
     """Configure application logging"""

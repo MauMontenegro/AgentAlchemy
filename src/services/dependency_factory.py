@@ -1,15 +1,16 @@
 import os
-from langchain_aws import ChatBedrockConverse
+
 from google.cloud import bigquery
 from google.oauth2 import service_account
+from langchain_aws import ChatBedrockConverse
 
+from .bquery_db import BigQueryConfig
+from .business_rules_service import BusinessRulesService
+from .finance_orchestrator import FinanceQueryOrchestrator
+from .intent_service import IntentAnalysisService
 from .query_service import BigQueryService
 from .schema_service import SchemaFactory
 from .streaming_service import StreamingService
-from .finance_orchestrator import FinanceQueryOrchestrator
-from .intent_service import IntentAnalysisService
-from .business_rules_service import BusinessRulesService
-from .bquery_db import BigQueryConfig
 
 
 class DependencyFactory:
@@ -24,7 +25,7 @@ class DependencyFactory:
         
         # Import settings to get REASONING_MODEL
         from src.config import settings
-        
+
         # Crear cliente LLM
         llm_client = ChatBedrockConverse(
             model_id=settings.reasoning_model

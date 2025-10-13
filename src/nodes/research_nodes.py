@@ -1,25 +1,23 @@
-import os
-from multiprocessing import cpu_count
-import re
 import logging
-from datetime import datetime
-import requests
+import os
+import re
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from multiprocessing import cpu_count
 from urllib.parse import quote_plus
 
+import requests
+from bs4 import BeautifulSoup
 from dateutil import parser
-
 from dotenv import load_dotenv
 from feedparser import parse as feedparser_parse
 from googlenewsdecoder import gnewsdecoder
-
-from bs4 import BeautifulSoup
-
 from langchain_aws import ChatBedrockConverse
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import PromptTemplate
 
-from src.schemas.schemas import AgentState,ArticleAnalysis,ArticleBulletSummary
+from src.schemas.schemas import (AgentState, ArticleAnalysis,
+                                 ArticleBulletSummary)
 
 # Configure logging to display on console
 logging.basicConfig(
@@ -162,6 +160,7 @@ def retrieve_articles_metadata(state: AgentState) -> AgentState:
 HTML_TAG_PATTERN = re.compile('<.*?>')
 
 def clean_description(raw_html):    
+    """Function clean_description."""
     cleantext = re.sub(HTML_TAG_PATTERN, '', raw_html)
     return cleantext
 
@@ -224,6 +223,7 @@ def retrieve_articles_text(state: AgentState) -> AgentState:
 
 # Function That will be distributed among threads
 def scrape_article(article):
+    """Function scrape_article."""
     try:
         HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/85.0.4183.121 Safari/537.36'}
         real_url = gnewsdecoder(article['link'])["decoded_url"]
@@ -330,7 +330,9 @@ def select_top_urls(state:AgentState) -> AgentState:
 
 import time
 
+
 def retry_on_throttling(chain,inputs,retries=4):
+    """Function retry_on_throttling."""
     for i in range(retries):
         try:
             return chain.invoke(inputs)

@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
 from langgraph.graph import StateGraph
+
 from ..logger import get_logger
 
 logger = get_logger(__name__)
@@ -8,6 +10,7 @@ logger = get_logger(__name__)
 class BaseAgent(ABC):
     """Base class for all agents"""    
     def __init__(self, config: Optional[Dict[str, Any]] = None):
+        """Function __init__."""
         self.config = config or {}
         self.graph = self._build_graph()
     

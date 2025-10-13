@@ -1,9 +1,10 @@
+import logging
 import time
 import uuid
+
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
-import logging
 
 from .exceptions import AgentAlchemyException, create_http_exception
 
@@ -13,6 +14,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """Middleware for request/response logging and timing"""
     
     async def dispatch(self, request: Request, call_next):
+        """Function dispatch."""
         # Generate request ID
         request_id = str(uuid.uuid4())
         request.state.request_id = request_id
@@ -29,7 +31,9 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             response.headers["X-Request-ID"] = request_id
             response.headers["X-Process-Time"] = str(process_time)
             
-            logger.info(f"[{request_id}] Completed in {process_time:.3f}s - Status: {response.status_code}")
+            logger.info(
+                f'[{request_id}] Completed in {process_time:.3f}s - Status: {response.status_code}'
+            )
             return response
             
         except Exception as exc:
@@ -41,6 +45,7 @@ class ExceptionHandlerMiddleware(BaseHTTPMiddleware):
     """Global exception handler middleware"""
     
     async def dispatch(self, request: Request, call_next):
+        """Function dispatch."""
         try:
             return await call_next(request)
         except AgentAlchemyException as exc:

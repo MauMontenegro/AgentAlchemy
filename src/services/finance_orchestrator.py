@@ -1,9 +1,10 @@
 from typing import AsyncGenerator
+
+from .business_rules_service import BusinessRulesService
+from .intent_service import IntentAnalysisService
 from .query_service import QueryService
 from .schema_service import SchemaService
 from .streaming_service import StreamingService
-from .intent_service import IntentAnalysisService
-from .business_rules_service import BusinessRulesService
 
 
 class FinanceQueryOrchestrator:
@@ -122,7 +123,7 @@ class FinanceQueryOrchestrator:
     def _fix_date_extracts(self, sql: str) -> str:
         """Convierte funciones de fecha en campos string a formato válido"""
         import re
-        
+
         # Campos de fecha que son string
         date_fields = ['fh_Documento', 'fh_Vencimiento', 'fh_Registro']
         

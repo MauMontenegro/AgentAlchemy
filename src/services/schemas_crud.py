@@ -1,10 +1,13 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.models.models import Esquema
 from src.schemas.db_schemas import SchemaCreate, SchemaUpdate
 
+
 # Create a new schema for a given user
 async def create_schema(db: AsyncSession, user_id: int, schema_data: SchemaCreate):
+    """Function create_schema."""
     try:
         db_schema = Esquema(
             name=schema_data.name,
@@ -22,6 +25,7 @@ async def create_schema(db: AsyncSession, user_id: int, schema_data: SchemaCreat
 
 # Get all schemas (optionally filtered by user)
 async def get_schemas(db: AsyncSession, user_id: int = None):
+    """Function get_schemas."""
     stmt = select(Esquema)
     if user_id:
         stmt = stmt.where(Esquema.user_id == user_id)
@@ -30,6 +34,7 @@ async def get_schemas(db: AsyncSession, user_id: int = None):
 
 # Get a specific schema by ID (and optional user validation)
 async def get_schema_by_id(db: AsyncSession, schema_id: int, user_id: int = None):
+    """Function get_schema_by_id."""
     stmt = select(Esquema).where(Esquema.id == schema_id)
     if user_id:
         stmt = stmt.where(Esquema.user_id == user_id)
@@ -38,6 +43,7 @@ async def get_schema_by_id(db: AsyncSession, schema_id: int, user_id: int = None
 
 # Update a schema
 async def update_schema(db: AsyncSession, schema_id: int, schema_data: SchemaUpdate):
+    """Function update_schema."""
     result = await db.execute(select(Esquema).where(Esquema.id == schema_id))
     schema = result.scalar_one_or_none()
 
@@ -57,6 +63,7 @@ async def update_schema(db: AsyncSession, schema_id: int, schema_data: SchemaUpd
 
 # Delete a schema
 async def delete_schema(db: AsyncSession, schema_id: int):
+    """Function delete_schema."""
     result = await db.execute(select(Esquema).where(Esquema.id == schema_id))
     schema = result.scalar_one_or_none()
     if schema:

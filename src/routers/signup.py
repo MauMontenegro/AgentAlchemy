@@ -1,13 +1,15 @@
-from fastapi import APIRouter, HTTPException,Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from src.services.db_connection import AsyncSessionLocal
+
 from src.schemas.db_schemas import UserCreate, UserOut
 from src.services import user_crud as crud
+from src.services.db_connection import AsyncSessionLocal
 
 router = APIRouter()
 
 # Dependency para obtener sesión DB
 async def get_db():
+    """Function get_db."""
     async with AsyncSessionLocal() as session:
         yield session
 
@@ -19,6 +21,7 @@ async def signup_user(
     try:
         # Check if user already exists
         from sqlalchemy import select
+
         from src.models.models import User
         
         result = await db.execute(

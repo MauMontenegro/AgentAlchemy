@@ -1,16 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
-from src.services.db_connection import AsyncSessionLocal
-from src.services import user_crud as crud
-from src.schemas.db_schemas import UserCreate, UserOut
-from src.routers.auth_route import require_admin  # Importar la función
 from typing import List
 
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.routers.auth_route import require_admin  # Importar la función
+from src.schemas.db_schemas import UserCreate, UserOut
+from src.services import user_crud as crud
+from src.services.db_connection import AsyncSessionLocal
 
 router = APIRouter()
 
 # Dependency para obtener sesión DB
 async def get_db():
+    """Function get_db."""
     async with AsyncSessionLocal() as session:
         yield session
 
