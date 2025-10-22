@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.dependencies import get_current_user
+from src.api.dependencies.auth_dependencies import get_current_user, get_db
 from src.models.models import User
 from src.schemas.db_schemas import SchemaCreate, SchemaOut, SchemaUpdate
 from src.services.db_connection import AsyncSessionLocal
@@ -12,11 +12,7 @@ from src.services.schemas_crud import (create_schema, delete_schema,
                                        update_schema)
 
 
-# Dependency para obtener sesión DB
-async def get_db():
-    """Function get_db."""
-    async with AsyncSessionLocal() as session:
-        yield session
+
 
 router = APIRouter()
 

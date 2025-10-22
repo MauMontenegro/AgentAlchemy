@@ -8,11 +8,11 @@ from src.models.models import Base
 from src.routers.auth_route import router as auth_router
 from src.routers.contexts import router as context_router
 from src.routers.esquemas import router as esquemas_router
-from src.routers.finanzas import router as finanzas_router
-from src.routers.news_agent import router as news_agent_router
-from src.routers.ocr_agent import router as ocr_agent_router
+from src.api.routers.finance_router import router as finance_router
+from src.api.routers.news_router import router as news_router
+from src.api.routers.ocr_router import router as ocr_router
 from src.routers.rag_agent import router as rag_agent_router
-from src.routers.scrap_agent import router as scrap_agent_router
+from src.api.routers.scraping_router import router as scraping_router
 from src.routers.signup import router as signup_router
 from src.routers.users import router as user_router
 from src.services.db_connection import engine
@@ -33,10 +33,10 @@ async def lifespan(app:FastAPI):
 
 app = FastAPI(title="Sistema de Agentes Inteligentes Petroil",version="0.1",lifespan=lifespan)
 
-app.include_router(news_agent_router,prefix="/newsagent",tags=["Agents"])
-app.include_router(scrap_agent_router,prefix="/scrapagent",tags=["Agents"])
-app.include_router(ocr_agent_router, prefix="/ocragent", tags=["Agents"])
-app.include_router(finanzas_router, prefix="/finanzas", tags=["Agents"])
+app.include_router(news_router,prefix="/news",tags=["Agents"])
+app.include_router(scraping_router,prefix="/scraping",tags=["Agents"])
+app.include_router(ocr_router, prefix="/ocr", tags=["Agents"])
+app.include_router(finance_router, prefix="/finance", tags=["Agents"])
 app.include_router(user_router,tags=["User"])
 app.include_router(auth_router,tags=["Auth"])
 app.include_router(signup_router, prefix="/signup",tags=["Sign-Up"])

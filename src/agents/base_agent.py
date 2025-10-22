@@ -3,7 +3,7 @@ from typing import Any, Dict, Optional
 
 from langgraph.graph import StateGraph
 
-from ..logger import get_logger
+from src.shared.core.logger import get_logger
 
 logger = get_logger(__name__)
 

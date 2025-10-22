@@ -9,7 +9,9 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, create_model
 
 from src.agents.ocr import OcrAgent
-from src.logger import logger
+from src.shared.core.logger import get_logger
+
+logger = get_logger(__name__)
 from src.models.models import User
 from src.routers.auth_route import get_current_user
 from src.schemas.schemas import OcrAgentState

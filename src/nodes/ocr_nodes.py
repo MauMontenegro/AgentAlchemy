@@ -3,7 +3,9 @@ from langchain_aws import ChatBedrockConverse
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import PromptTemplate
 
-from src.logger import logger
+from src.shared.core.logger import get_logger
+
+logger = get_logger(__name__)
 from src.schemas.schemas import OcrAgentState
 from src.services.ocr_service import textract_service
 
